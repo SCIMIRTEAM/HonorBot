@@ -1,0 +1,33 @@
+{
+  "manifest_version": 4,
+  "type": "extension",
+  "name": "HonorBot",
+  "slug": "HonorBot.Framework",
+  "description": "\u793e\u533a\u7ef4\u62a4\u7684 OneBot 11 \u5b9e\u73b0\uff0c\u6e90\u81ea NapCatQQ Apache-2.0 \u5feb\u7167",
+  "version": "0.1.0",
+  "icon": "./logo.png",
+  "authors": [
+    {
+      "name": "MliKiowa",
+      "link": "https://github.com/MliKiowa"
+    },
+    {
+      "name": "Young",
+      "link": "https://github.com/Wesley-Young"
+    }
+  ],
+  "repository": {
+    "repo": "SCIMIRTEAM/HonorBot",
+    "branch": "main"
+  },
+  "platform": [
+    "win32",
+    "linux",
+    "darwin"
+  ],
+  "injects": {
+    "renderer": "./renderer.js",
+    "main": "./liteloader.cjs",
+    "preload": "./preload.cjs"
+  }
+}

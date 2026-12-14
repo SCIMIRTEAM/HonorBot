@@ -1,0 +1,97 @@
+HonorBot
+Copyright 2026 HonorBot contributors
+
+This product includes software developed by Mlikiowa and the NapCatQQ
+contributors, imported from a single snapshot and renamed.
+
+Source
+------
+Project: NapCatQQ
+Authors: Mlikiowa and NapCatQQ contributors
+Snapshot commit: 5769479c6c917f0ce9636365f5dc0c61245d7c1a
+Commit date: 2024-11-21
+Commit subject: chore: LICENSE
+Upstream package version at that commit: 4.1.12
+Archive used for the import:
+  https://github.com/XingYunStar/NapCatQQ/tree/5769479c6c917f0ce9636365f5dc0c61245d7c1a
+
+License check
+-------------
+The LICENSE file at commit 5769479c6c917f0ce9636365f5dc0c61245d7c1a was
+compared with the Apache License, Version 2.0, and it is that license.
+That commit is the one that replaced the repository LICENSE with
+Apache-2.0. HonorBot imports the tree of that commit only.
+
+Commit 445d331ac4 (2024-11-23) replaces LICENSE with a "Limited
+Redistribution License" that forbids public release of modified code.
+No file from that commit, or from any later NapCatQQ commit, is included
+here. Do not port or paraphrase code from those commits into this tree.
+
+The immediately preceding commit used a different, non-Apache license
+text. HonorBot does not import that earlier tree. The grant relied on
+for this import is the Apache-2.0 LICENSE file at 5769479c6c.
+
+Apache-2.0 section 6 does not grant NapCat trademarks. The NapCat logo
+files from the snapshot are not redistributed. HonorBot uses an original
+mark (logo.svg / logo.png).
+
+Third-party notices
+-------------------
+1. src/core/packet/utils/crypto/tea.ts
+   Mozilla Public License 2.0.
+   The file's own header attributes it to:
+     https://github.com/takayama-lily/oicq (MPL-2.0)
+     https://github.com/LagrangeDev/lagrangejs (no LICENSE file in that
+     repository; its package.json describes it as derived from oicq)
+   Full text: licenses/MPL-2.0.txt
+   This file stays under MPL-2.0. The rest of HonorBot is Apache-2.0.
+
+2. src/core/packet/utils/crypto/hash.ts
+   Carries an attribution comment to lagrangejs and oicq. The functions
+   in this snapshot wrap Node.js crypto (createHash / streams) rather
+   than embedding those projects' hash implementations.
+
+3. external/liteloader-qqnt/
+   MIT License. Copyright (c) 2023 LiteLoaderQQNT.
+   LiteLoaderQQNT 1.2.2 as packaged inside the snapshot's
+   external/LiteLoaderWrapper.zip, with that project's LICENSE file kept.
+   The zip also contained NapCatWinBootHook.dll, NapCatWinBootMain.exe
+   and NapCatWinBootMain.User.exe. Those binaries had no license text and
+   are not included. LiteLoader_Launcher.js from the zip pointed at a
+   local developer path and is not included.
+
+4. honorbot.webui public/vite.svg and src/assets/vue.svg
+   Scaffold assets from the Vite and Vue templates shipped in the snapshot.
+
+5. Dependencies installed from npm (not vendored) keep their own licenses.
+   @napneko/nap-proto-core@0.0.4 is GPL-3.0 and is NOT a dependency.
+   Packet encode/decode uses src/common/proto-runtime.ts, written for
+   HonorBot against the public Protocol Buffers wire format.
+
+Removed from the snapshot for license reasons
+----------------------------------------------
+- src/native/packet/MoeHoo.*.node
+  Closed native addons. No license string and no source in the snapshot.
+  Callers load a user-supplied file. See src/native/packet/README.md.
+- launcher/NapCatWinBootMain.exe and launcher/NapCatWinBootHook.dll
+  Closed Windows launcher/hook binaries. No license string in the snapshot.
+  Launcher scripts look for user-supplied HonorBotWinBootMain.exe and
+  HonorBotWinBootHook.dll. See launcher/README.md.
+- src/framework/napcat.cjs
+  Obfuscated file whose header states it may not be used outside NapCat
+  without permission ("此代码禁止除NapCat外任何地方使用 使用需获取许可").
+  Framework mode loads a user-supplied hook instead. See docs/ROADMAP.md.
+- honorbot.webui/src/assets/Sotheby.ttf
+  Calligraphr-generated "Sotheby Regular" with no license in the snapshot.
+- logo.png files
+  NapCat branding. Not redistributed. See Apache-2.0 section 6.
+
+Modified files
+--------------
+Files changed from the snapshot carry a leading notice that they were
+modified by HonorBot contributors in 2026, as required by Apache-2.0
+section 4(b). JSON data files that were renamed or edited are:
+  package.json, manifest.json, src/core/external/honorbot.json
+  (renamed from napcat.json; keys inside the file are unchanged)
+JSON tables with no product-name strings (offset.json, appid.json, and
+other external JSON) are unmodified copies of the snapshot.
