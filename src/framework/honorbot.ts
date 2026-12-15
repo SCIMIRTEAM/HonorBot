@@ -1,0 +1,99 @@
+/*
+ * Copyright 2024 Mlikiowa and NapCatQQ contributors.
+ * Licensed under the Apache License, Version 2.0. See LICENSE and NOTICE.
+ *
+ * Modified by HonorBot contributors, 2026.
+ * Changed from NapCatQQ commit 5769479c6c917f0ce9636365f5dc0c61245d7c1a
+ * (product rename to HonorBot and related HonorBot edits).
+ */
+
+import { HonorBotPathWrapper } from '@/common/path';
+import { LogWrapper } from '@/common/log';
+import { proxiedListenerOf } from '@/common/proxy-handler';
+import { QQBasicInfoWrapper } from '@/common/qq-basic-info';
+import { InstanceContext, loadQQWrapper, HonorBotCore, HonorBotCoreWorkingEnv } from '@/core';
+import { SelfInfo } from '@/core/entities';
+import { NodeIKernelLoginListener } from '@/core/listeners';
+import { NodeIKernelLoginService } from '@/core/services';
+import { NodeIQQNTWrapperSession, WrapperNodeApi } from '@/core/wrapper';
+import { InitWebUi, WebUiConfig } from '@/webui';
+import { HonorBotOneBot11Adapter } from '@/onebot';
+
+//Framework ES入口文件
+export async function getWebUiUrl() {
+    const WebUiConfigData = (await WebUiConfig.GetWebUIConfig());
+    return 'http://127.0.0.1:' + WebUiConfigData.port + '/webui/?token=' + WebUiConfigData.token;
+}
+
+export async function NCoreInitFramework(
+    session: NodeIQQNTWrapperSession,
+    loginService: NodeIKernelLoginService,
+    registerInitCallback: (callback: () => void) => void,
+) {
+    //在进入本层前是否登录未进行判断
+    console.log('HonorBot Framework App Loading...');
+
+    process.on('uncaughtException', (err) => {
+        console.log('[HonorBot] [Error] Unhandled Exception:', err.message);
+    });
+    process.on('unhandledRejection', (reason, promise) => {
+        console.log('[HonorBot] [Error] unhandledRejection:', reason);
+    });
+
+    const pathWrapper = new HonorBotPathWrapper();
+    const logger = new LogWrapper(pathWrapper.logsPath);
+    const basicInfoWrapper = new QQBasicInfoWrapper({ logger });
+    const wrapper = loadQQWrapper(basicInfoWrapper.getFullQQVesion());
+    //直到登录成功后，执行下一步
+    const selfInfo = await new Promise<SelfInfo>((resolveSelfInfo) => {
+        const loginListener = new NodeIKernelLoginListener();
+        loginListener.onQRCodeLoginSucceed = async (loginResult) => {
+            await new Promise<void>(resolvePendingInit => {
+                registerInitCallback(() => resolvePendingInit());
+            });
+            resolveSelfInfo({
+                uid: loginResult.uid,
+                uin: loginResult.uin,
+                nick: '', // 获取不到
+                online: true,
+            });
+        };
+        loginService.addKernelLoginListener(proxiedListenerOf(loginListener, logger));
+    });
+    // 过早进入会导致addKernelMsgListener等Listener添加失败
+    // await sleep(2500);
+    // 初始化 HonorBotFramework
+    const loaderObject = new HonorBotFramework(wrapper, session, logger, loginService, selfInfo, basicInfoWrapper, pathWrapper);
+    await loaderObject.core.initCore();
+
+    //启动WebUi
+    InitWebUi(logger, pathWrapper).then().catch(logger.logError.bind(logger));
+    //初始化LLNC的Onebot实现
+    await new HonorBotOneBot11Adapter(loaderObject.core, loaderObject.context, pathWrapper).InitOneBot();
+}
+
+export class HonorBotFramework {
+    public core: HonorBotCore;
+    context: InstanceContext;
+
+    constructor(
+        wrapper: WrapperNodeApi,
+        session: NodeIQQNTWrapperSession,
+        logger: LogWrapper,
+        loginService: NodeIKernelLoginService,
+        selfInfo: SelfInfo,
+        basicInfoWrapper: QQBasicInfoWrapper,
+        pathWrapper: HonorBotPathWrapper,
+    ) {
+        this.context = {
+            workingEnv: HonorBotCoreWorkingEnv.Framework,
+            wrapper,
+            session,
+            logger,
+            loginService,
+            basicInfoWrapper,
+            pathWrapper,
+        };
+        this.core = new HonorBotCore(this.context, selfInfo);
+    }
+}
